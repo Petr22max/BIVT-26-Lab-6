@@ -39,7 +39,6 @@ namespace Lab6
         {
             double answer = 0;
             
-            // code here
             int words = GetWords(text).Length;
             string other = Regex.Replace(text, pattern, "");
             int punctuation = Regex.Matches(other, @"\p{P}").Count;
@@ -48,7 +47,6 @@ namespace Lab6
 
             if (sentences > 0)
                 answer = (double)(words + punctuation) / sentences;
-            // end
 
             return answer;
         }
@@ -56,7 +54,6 @@ namespace Lab6
         {
             int answer = 0;
             
-            // code here
             string[] words = GetWords(text);
             foreach (string word in words)
             {
@@ -67,7 +64,6 @@ namespace Lab6
                 if (count == vowels)
                     answer++;
             }
-            // end
 
             return answer;
         }
@@ -75,7 +71,6 @@ namespace Lab6
         {
             string answer = null;
             
-            // code here
             answer = Regex.Replace(text, pattern, match =>
             {
                 for (int i = 0; i < table.GetLength(0); i++)
@@ -86,18 +81,12 @@ namespace Lab6
 
                 return match.Value;
             });
-            // end
 
             return answer;
         }
         public int Task4(string text)
         {
             int answer = 0;
-            
-            // code here
-
-            
-            // end
 
             return answer;
         }
@@ -106,11 +95,6 @@ namespace Lab6
             int answer = 0;
             letters = null;
 
-            // code here
-
-
-            // end
-            
             return answer;
         }
     }
