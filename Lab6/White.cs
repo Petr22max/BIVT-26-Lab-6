@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Text.RegularExpressions;
 
 namespace Lab6
 {
@@ -6,6 +7,31 @@ namespace Lab6
     {
         #region  place for your methods (2+)
 
+        private const string pattern = @"[\p{L}\d'`-]+";
+
+        public bool IsWord(string word)
+        {
+            return Regex.IsMatch(word, @"\p{L}") && !Regex.IsMatch(word, @"\d");
+        }
+
+        public string[] GetWords(string text)
+        {
+            MatchCollection matches = Regex.Matches(text, pattern);
+            string[] words = new string[matches.Count];
+            int count = 0;
+
+            foreach (Match match in matches)
+            {
+                if (IsWord(match.Value))
+                {
+                    words[count] = match.Value;
+                    count++;
+                }
+            }
+
+            Array.Resize(ref words, count);
+            return words;
+        }
 
         #endregion
         
@@ -14,8 +40,14 @@ namespace Lab6
             double answer = 0;
             
             // code here
+            int words = GetWords(text).Length;
+            string other = Regex.Replace(text, pattern, "");
+            int punctuation = Regex.Matches(other, @"\p{P}").Count;
+            string sentenceText = Regex.Replace(text, @"(?<=\d)\.(?=\d)", "");
+            int sentences = Regex.Matches(sentenceText, @"[.!?]").Count;
 
-            
+            if (sentences > 0)
+                answer = (double)(words + punctuation) / sentences;
             // end
 
             return answer;
@@ -25,8 +57,16 @@ namespace Lab6
             int answer = 0;
             
             // code here
+            string[] words = GetWords(text);
+            foreach (string word in words)
+            {
+                int count = Regex.Matches(word, @"[аеёиоуыэюяaeiouy]", RegexOptions.IgnoreCase).Count;
+                if (count == 0)
+                    count = 1;
 
-            
+                if (count == vowels)
+                    answer++;
+            }
             // end
 
             return answer;
@@ -36,8 +76,16 @@ namespace Lab6
             string answer = null;
             
             // code here
+            answer = Regex.Replace(text, pattern, match =>
+            {
+                for (int i = 0; i < table.GetLength(0); i++)
+                {
+                    if (IsWord(match.Value) && match.Value == table[i, 0])
+                        return table[i, 1];
+                }
 
-            
+                return match.Value;
+            });
             // end
 
             return answer;
