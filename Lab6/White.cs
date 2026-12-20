@@ -1,13 +1,14 @@
 ﻿using System;
+using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace Lab6
 {
     public class White
     {
-        #region  place for your methods (2+)
+        #region place for your methods (2+)
 
-        private const string pattern = @"[\p{L}\d'`-]+";
+        private const string PartPattern = @"(?:-?\d|\p{L})[\p{L}\d]*(?:[-'`]+[\p{L}\d]+)*";
 
         public bool IsWord(string word)
         {
@@ -16,15 +17,15 @@ namespace Lab6
 
         public string[] GetWords(string text)
         {
-            MatchCollection matches = Regex.Matches(text, pattern);
-            string[] words = new string[matches.Count];
+            MatchCollection parts = Regex.Matches(text, PartPattern);
+            string[] words = new string[parts.Count];
             int count = 0;
 
-            foreach (Match match in matches)
+            foreach (Match part in parts)
             {
-                if (IsWord(match.Value))
+                if (IsWord(part.Value))
                 {
-                    words[count] = match.Value;
+                    words[count] = part.Value;
                     count++;
                 }
             }
@@ -33,69 +34,88 @@ namespace Lab6
             return words;
         }
 
+        public int ConvertCharToInt(char digit)
+        {
+            return digit - '0';
+        }
+
         #endregion
-        
+
         public double Task1(string text)
         {
-            double answer = 0;
-            
-            int words = GetWords(text).Length;
-            string other = Regex.Replace(text, pattern, "");
-            int punctuation = Regex.Matches(other, @"\p{P}").Count;
             string sentenceText = Regex.Replace(text, @"(?<=\d)\.(?=\d)", "");
-            int sentences = Regex.Matches(sentenceText, @"[.!?]").Count;
+            int sentences = Regex.Matches(sentenceText, @"[.!?]+").Count;
+            if (sentences == 0)
+                return 0;
 
-            if (sentences > 0)
-                answer = (double)(words + punctuation) / sentences;
+            int words = GetWords(text).Length;
+            string other = Regex.Replace(text, PartPattern, "");
+            int punctuation = Regex.Matches(other, @"\p{P}").Count;
 
-            return answer;
+            return (double)(words + punctuation) / sentences;
         }
+
         public int Task2(string text, int vowels)
         {
             int answer = 0;
-            
-            string[] words = GetWords(text);
-            foreach (string word in words)
-            {
-                int count = Regex.Matches(word, @"[аеёиоуыэюяaeiouy]", RegexOptions.IgnoreCase).Count;
-                if (count == 0)
-                    count = 1;
 
-                if (count == vowels)
+            foreach (string word in GetWords(text))
+            {
+                int syllables = Regex.Matches(word, @"[аеёиоуыэюяaeiouy]", RegexOptions.IgnoreCase).Count;
+                if (syllables == 0)
+                    syllables = 1;
+
+                if (syllables == vowels)
                     answer++;
             }
 
             return answer;
         }
+
         public string Task3(string text, string[,] table)
         {
-            string answer = null;
-            
-            answer = Regex.Replace(text, pattern, match =>
+            return Regex.Replace(text, PartPattern, part =>
             {
-                for (int i = 0; i < table.GetLength(0); i++)
+                string word = part.Value;
+                if (IsWord(word))
                 {
-                    if (IsWord(match.Value) && match.Value == table[i, 0])
-                        return table[i, 1];
+                    for (int i = 0; i < table.GetLength(0); i++)
+                    {
+                        if (word == table[i, 0])
+                            return table[i, 1];
+                    }
                 }
 
-                return match.Value;
+                return word;
             });
-
-            return answer;
         }
+
         public int Task4(string text)
         {
-            int answer = 0;
+            int sum = 0;
 
-            return answer;
+            foreach (char symbol in text)
+            {
+                if (symbol >= '0' && symbol <= '9')
+                    sum += ConvertCharToInt(symbol);
+            }
+
+            return sum;
         }
+
         public int Task5(char[][] symbols, out char[][] letters)
         {
-            int answer = 0;
-            letters = null;
+            letters = new char[symbols.Length][];
+            int max = 0;
 
-            return answer;
+            for (int i = 0; i < symbols.Length; i++)
+            {
+                string row = Regex.Replace(new string(symbols[i]), @"[^\p{L}]", "");
+                letters[i] = row.Distinct().ToArray();
+                max = Math.Max(max, letters[i].Length);
+            }
+
+            return max;
         }
     }
 }
